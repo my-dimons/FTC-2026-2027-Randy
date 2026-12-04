@@ -34,6 +34,9 @@ public class Robot {
     public final DcMotorEx flywheel;
 
     public IntakeStates intakeState = IntakeStates.IDLE;
+    public ShooterStates shooterStates = ShooterStates.IDLE;
+
+    private double flywheelTargetRPM = DEFAULT_FLYWHEEL_TARGET_RPM;
 
     Robot(HardwareMap hardwareMap, Telemetry telemetry, Gamepad gamepad) {
         this.hwMap = hardwareMap;
@@ -66,14 +69,20 @@ public class Robot {
     }
 
     public void fullMotorReverse() {
-        blocker.setPosition(BLOCKER_OPEN_POSITION);
-        intake.setPower(OUTTAKING_POWER);
-        transfer.setPower(TRANSFER_OUT_POWER);
-        kicker.setPower(KICKER_POWER_REVERSE);
+        intakeState = IntakeStates.OUTTAKING;
+        shooterStates = ShooterStates.REVERSING;
+    }
+
+    public void setIntakeState(IntakeStates state) {
+        intakeState = state;
+    }
+
+    public void setShooterState(ShooterStates state) {
+        shooterStates = state;
     }
 
     // Update the intake and its helper motors power based on the current intake state
-    public void handleIntakeStates() {
+    public void handleIntake() {
         switch (intakeState) {
             case INTAKING:
                 intake.setPower(INTAKING_POWER);
@@ -94,7 +103,54 @@ public class Robot {
         }
     }
 
+    public void handleShooter() {
+        switch (shooterStates) {
+            case SHOOTING:
+                flywheel.setVelocity(getFlywheelTargetRPM());
+                kicker.setPower(KICKER_POWER_SHOOTING);
+                blocker.setPosition(BLOCKER_CLOSED_POSITION);
+                transfer.setPower(TRANSFER_IN_POWER);
+            case CHARGING_WITH_KICKER:
+                flywheel.setVelocity(getFlywheelTargetRPM());
+                kicker.setPower(KICKER_POWER_SHOOTING);
+                blocker.setPosition(BLOCKER_CLOSED_POSITION);
+                transfer.setPower(TRANSFER_IN_POWER);
+                break;
+            case CHARGING:
+                flywheel.setVelocity(getFlywheelTargetRPM());
+                kicker.setPower(KICKER_POWER_IDLE);
+                blocker.setPosition(BLOCKER_CLOSED_POSITION);
+                transfer.setPower(TRANSFER_IN_POWER);
+                break;
+            case REVERSING:
+                kicker.setPower(KICKER_POWER_REVERSE);
+                blocker.setPosition(BLOCKER_OPEN_POSITION);
+                transfer.setPower(TRANSFER_OUT_POWER);
+                break;
+            case IDLE:
+            default:
+                kicker.setPower(KICKER_POWER_IDLE);
+                blocker.setPosition(BLOCKER_CLOSED_POSITION);
+                flywheel.setVelocity(IDLE_FLYWHEEL_TARGET_RPM);
+                break;
+        }
+
+
+    }
+
     public double getRobotHeading() {
         return imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
+    }
+
+    public void setFlywheelTargetRPM(double rpm) {
+        flywheelTargetRPM = rpm;
+    }
+
+    public double getFlywheelTargetRPM() {
+        return flywheelTargetRPM;
+    }
+
+    public boolean isFlywheelAtVelocity() {
+        return Math.abs(flywheel.getVelocity() - flywheelTargetRPM) <= FLYWHEEL_RPM_TOLERANCE;
     }
 }

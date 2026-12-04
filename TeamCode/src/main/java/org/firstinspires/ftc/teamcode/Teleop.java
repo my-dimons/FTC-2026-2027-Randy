@@ -2,16 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
-import com.qualcomm.robotcore.hardware.Servo;
 
 import static org.firstinspires.ftc.teamcode.Constants.*;
 
@@ -27,8 +18,6 @@ public class Teleop extends OpMode {
     double flywheelD = 0.0;
     double flywheelF = 11.3;
 
-    double flywheelTargetVelocityRPM = DEFAULT_FLYWHEEL_TARGET_VELOCITY_RPM;
-
     double kickerTimeoutTimer = 0.0;
 
     @Override
@@ -39,6 +28,7 @@ public class Teleop extends OpMode {
 
     @Override
     public void loop() {
+
         //------------------------------------------------------------------------------------------------
         // Controller Input
         //------------------------------------------------------------------------------------------------
@@ -49,41 +39,38 @@ public class Teleop extends OpMode {
         } else {
             // Intake states
             if (gamepad1.right_trigger >= TRIGGER_THRESHOLD) {
-                robot.intakeState = IntakeStates.OUTTAKING;
+                robot.setIntakeState(IntakeStates.OUTTAKING);
             } else if (gamepad1.left_trigger >= TRIGGER_THRESHOLD) {
-                robot.intakeState = IntakeStates.INTAKING;
+                robot.setIntakeState(IntakeStates.INTAKING);
             } else {
-                robot.intakeState = IntakeStates.IDLE;
+                robot.setIntakeState(IntakeStates.IDLE);
             }
 
             // If the flywheel velocity is at target velocity then turn on kicker and open blocker,
-            // otherwise if it has been more than KICKER_TIMEOUT_SECONDS since the blocker was open, turn off the kicker (To prevent jamming)
+            // otherwise if it has been more than KICKER_TIMEOUT_SECONDS since the blocker was closed, turn off the kicker (To prevent jamming)
             if (gamepad1.a) {
-                boolean atFlywheelVelocity = Math.abs(robot.flywheel.getVelocity() - flywheelTargetVelocityRPM) <= FLYWHEEL_RPM_TOLERANCE;
-                if (atFlywheelVelocity) {
-                    robot.kicker.setPower(KICKER_POWER_SHOOTING);
-                    robot.blocker.setPosition(BLOCKER_OPEN_POSITION);
+                if (robot.isFlywheelAtVelocity()) {
+                    robot.setShooterState(ShooterStates.SHOOTING);
                     kickerTimeoutTimer = getRuntime();
+                } else {
+                    robot.setShooterState(ShooterStates.CHARGING);
                 }
             } else {
-                robot.blocker.setPosition(BLOCKER_CLOSED_POSITION);
                 if (getRuntime() > (kickerTimeoutTimer + KICKER_TIMEOUT_SECONDS)) {
-                    robot.kicker.setPower(0.0);
+                    robot.setShooterState(ShooterStates.CHARGING);
+                } else {
+                    robot.setShooterState(ShooterStates.CHARGING_WITH_KICKER);
                 }
             }
-
         }
 
         //------------------------------------------------------------------------------------------------
         // Update Subsystems
         //------------------------------------------------------------------------------------------------
 
-        robot.handleIntakeStates();
+        robot.handleIntake();
+        robot.handleShooter();
 
-        robot.flywheel.setVelocity(flywheelTargetVelocityRPM);
-        robot.transfer.setPower(TRANSFER_IN_POWER);
-
-        // Field centric drive
         robot.mecanumDrive.driveFieldCentric(robot.imu,
                 MecanumDrive.getSpeedMultiplier(
                         gamepad1.right_bumper,
@@ -96,7 +83,7 @@ public class Teleop extends OpMode {
 
         telemetry.addData("yaw", robot.getRobotHeading());
         telemetry.addData("RPM", robot.flywheel.getVelocity());
-        telemetry.addData("Target RPM", flywheelTargetVelocityRPM);
+        telemetry.addData("Target RPM", robot.getFlywheelTargetRPM());
         telemetry.addData("BlockerPos", robot.blocker.getPosition());
         telemetry.addData("flywheelP x ", flywheelP);
         telemetry.addData("flywheelD y ", flywheelD);

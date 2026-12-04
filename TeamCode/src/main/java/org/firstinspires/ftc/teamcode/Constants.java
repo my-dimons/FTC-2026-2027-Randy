@@ -9,6 +9,15 @@ public final class Constants {
     OUTTAKING
   }
 
+  // TODO: add comment
+  public enum ShooterStates {
+    IDLE,
+    SHOOTING,
+    REVERSING,
+    CHARGING_WITH_KICKER,
+    CHARGING
+  }
+
   // Positon of the blocker while open (unknown units)
   public static final double BLOCKER_OPEN_POSITION = 1.0;
   // Position of the blocker while closed (unknown units)
@@ -25,6 +34,8 @@ public final class Constants {
   public static final double KICKER_POWER_SHOOTING = -0.7;
   // Kicker power when reversed
   public static final double KICKER_POWER_REVERSE = 0.7;
+  // Kicker power when idle
+  public static final double KICKER_POWER_IDLE = 0.0;
   // If it has been more than KICKER_TIMEOUT_SECONDS since the blocker was open, turn off the kicker (To prevent jamming)
   public static final double KICKER_TIMEOUT_SECONDS = 1.0;
 
@@ -42,7 +53,9 @@ public final class Constants {
   // The range within which the flywheel is considered at speed in RPM (+- the value)
   public static final double FLYWHEEL_RPM_TOLERANCE = 200.0;
   // The default target flywheel velocity
-  public static final double DEFAULT_FLYWHEEL_TARGET_VELOCITY_RPM = 1570.0;
+  public static final double DEFAULT_FLYWHEEL_TARGET_RPM = 1570.0;
+  // The idle target flywheel velocity
+  public static final double IDLE_FLYWHEEL_TARGET_RPM = 0;
 
   // Slow mode drive speed multiplier
   public static final double SLOW_MODE_DRIVE_SPEED = 0.4;
