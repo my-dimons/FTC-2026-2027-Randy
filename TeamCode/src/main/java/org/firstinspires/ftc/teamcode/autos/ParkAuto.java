@@ -1,124 +1,62 @@
 package org.firstinspires.ftc.teamcode.autos;
 
-
-//package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import org.firstinspires.ftc.teamcode.AutonomousRobot;
+import static org.firstinspires.ftc.teamcode.Constants.*;
 
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.Servo;
-
-
-@Autonomous(name = "AtomAutoShootTwice")
+@Autonomous(name = "AUTO: Shoot Twice")
 public class ParkAuto extends LinearOpMode {
-
-    DcMotor frontLeftMotor;
-    DcMotor backLeftMotor;
-    DcMotor frontRightMotor;
-    DcMotor backRightMotor;
-    DcMotor intake;
-
-    DcMotorEx shooter;
-
-
-
-
-    DcMotor transfer;
-    DcMotor kicker;
-    CRServo spinyWheel1;
-    CRServo spinyWheel2;
-    Servo blocker;
-
-
-
     public void runOpMode() throws InterruptedException {
-        // Declare our motors
-        // Make sure your ID's match your configuration
+        AutonomousRobot robot = new AutonomousRobot();
 
-        frontLeftMotor = hardwareMap.dcMotor.get("frontLeftMotor");
-        backLeftMotor = hardwareMap.dcMotor.get("backLeftMotor");
-        frontRightMotor = hardwareMap.dcMotor.get("frontRightMotor");
-        backRightMotor = hardwareMap.dcMotor.get("backRightMotor");
-        intake = hardwareMap.dcMotor.get("intake");
-        shooter = (DcMotorEx) hardwareMap.dcMotor.get("shooter");
-        spinyWheel1 = hardwareMap.crservo.get(" spinyWheel1");
-        spinyWheel2 = hardwareMap.crservo.get(" spinyWheel2");
-        transfer = hardwareMap.dcMotor.get("transfer");
-        kicker  = hardwareMap.dcMotor.get("kicker");
-        blocker  = hardwareMap.servo.get("blocker");
-
-
-        shooter = (DcMotorEx) hardwareMap.dcMotor.get("shooter");
-
-        shooter.setVelocityPIDFCoefficients(170,0,0,11.3);
-
-        frontRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        frontLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        backLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        backRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-        frontLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-        backLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-
-//        double flywheelTargetVelocity = 1550.0;
-//        final double flywheelRPMTolerance = 200.0;
-
-        waitForStart();
-
-        intake.setPower(1.0);
-        spinyWheel1.setPower(1.0);
-        spinyWheel2.setPower(-1.0);
-
-        shoot();
-        turnLeft();
-        haltDriveMotors();
+        robot.shoot();
+        robot.turnLeft(DEFAULT_DRIVE_SPEED);
+        robot.haltDriveMotors();
         sleep(1000);
-        goLeft();
+        robot.goLeft(DEFAULT_DRIVE_SPEED);
         sleep(1000);
-        haltDriveMotors();
+        robot.haltDriveMotors();
         sleep(1000);
-        driveForward();
+        robot.driveForward(DEFAULT_DRIVE_SPEED);
         sleep(1700);
-        haltDriveMotors();
+        robot.haltDriveMotors();
         sleep(1200);
-        reverseOnward();
+        robot.reverseOnward(DEFAULT_DRIVE_SPEED);
         sleep(770);
-        haltDriveMotors();
+        robot.haltDriveMotors();
         sleep(1000);
-        turnRight();
-        haltDriveMotors();
+        robot.turnRight(DEFAULT_DRIVE_SPEED);
+        robot.haltDriveMotors();
         sleep(300);
-        reverseOnward();
+        robot.reverseOnward(DEFAULT_DRIVE_SPEED);
         sleep(300);
-        haltDriveMotors();
+        robot.haltDriveMotors();
         sleep(200);
-        shoot();
+        robot.shoot();
 
-        turnLeft();
-        haltDriveMotors();
+        robot.turnLeft(DEFAULT_DRIVE_SPEED);
+        robot.haltDriveMotors();
         sleep(1000);
-        goLeft();
+        robot.goLeft(DEFAULT_DRIVE_SPEED);
         sleep(1000);
-        haltDriveMotors();
+        robot.haltDriveMotors();
         sleep(1000);
-        driveForward();
+        robot.driveForward(DEFAULT_DRIVE_SPEED);
         sleep(1400);
-        haltDriveMotors();
+        robot.haltDriveMotors();
         sleep(1200);
-        goRight();
+        robot.goRight(DEFAULT_DRIVE_SPEED);
         sleep(1800);
-        haltDriveMotors();
+        robot.haltDriveMotors();
         sleep(1500);
-        driveForward();
+        robot.driveForward(DEFAULT_DRIVE_SPEED);
         sleep(700);
-        haltDriveMotors();
+        robot.haltDriveMotors();
         sleep(1200);
-        goRight();
+        robot.goRight(DEFAULT_DRIVE_SPEED);
         sleep(300);
-        haltDriveMotors();
+        robot.haltDriveMotors();
 
 
 //        goRight();
@@ -128,8 +66,6 @@ public class ParkAuto extends LinearOpMode {
 //        driveForward();
 //        sleep(600);
 //        haltDriveMotors();
-
-
 
 
 //        driveForward();
@@ -153,87 +89,5 @@ public class ParkAuto extends LinearOpMode {
 //        goLeft();
 //        sleep(500);
 //        haltDriveMotors();
-
-
     }
-
-    private void haltDriveMotors()
-    {
-        frontLeftMotor.setPower(0.0);
-        backLeftMotor.setPower(0.0);
-        frontRightMotor.setPower(0.0);
-        backRightMotor.setPower(0.0);
-    }
-    private void driveForward()
-    {
-        frontLeftMotor.setPower(0.5);
-        backLeftMotor.setPower(0.5);
-        frontRightMotor.setPower(0.5);
-        backRightMotor.setPower(0.5);
-    }
-
-    private void reverseOnward()
-    {
-        frontLeftMotor.setPower(-1.0);
-        backLeftMotor.setPower(-1.0);
-        frontRightMotor.setPower(-1.0);
-        backRightMotor.setPower(-1.0);
-    }
-
-    private void turnLeft()
-    {
-        frontLeftMotor.setPower(-1.0);
-        backLeftMotor.setPower(-1.0);
-        frontRightMotor.setPower(1.0);
-        backRightMotor.setPower(1.0);
-        sleep(405);
-
-    }
-
-    private void turnRight()
-    {
-        frontLeftMotor.setPower(1.0);
-        backLeftMotor.setPower(1.0);
-        frontRightMotor.setPower(-1.0);
-        backRightMotor.setPower(-1.0);
-        sleep(405);
-    }
-
-    private void goLeft()
-    {
-        frontLeftMotor.setPower(-0.7);
-        backLeftMotor.setPower(0.7);
-        frontRightMotor.setPower(0.7);
-        backRightMotor.setPower(-0.7);
-
-
-    }
-
-    private void goRight()
-    {
-        frontLeftMotor.setPower(1.0);
-        backLeftMotor.setPower(-1.0);
-        frontRightMotor.setPower(-1.0);
-        backRightMotor.setPower(1.0);
-
-    }
-    private void shoot()
-    {
-        shooter.setVelocity(1600);
-        kicker.setPower(-0.7);
-        sleep(1000);
-        blocker.setPosition(1.0);
-        transfer.setPower(-1.0);
-        sleep(7000);
-        kicker.setPower(0.0);
-        shooter.setVelocity(0);
-        blocker.setPosition(0.6);
-        transfer.setPower(0.0);
-
-
-
-
-    }
-
-
 }

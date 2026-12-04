@@ -1,85 +1,66 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import static org.firstinspires.ftc.teamcode.Constants.*;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
-public class AutonomousRobot extends Robot {
-    AutonomousRobot(HardwareMap hardwareMap, Telemetry telemetry, Gamepad gamepad) {
-        super(hardwareMap, telemetry, gamepad);
+public class AutonomousRobot extends LinearOpMode {
+
+    public Robot robot;
+
+    public AutonomousRobot() {
+        robot = new Robot(hardwareMap, telemetry, gamepad1);
     }
 
-    private void haltDriveMotors()
-    {
-        frontLeftMotor.setPower(0.0);
-        backLeftMotor.setPower(0.0);
-        frontRightMotor.setPower(0.0);
-        backRightMotor.setPower(0.0);
-    }
-    private void driveForward()
-    {
-        frontLeftMotor.setPower(0.5);
-        backLeftMotor.setPower(0.5);
-        frontRightMotor.setPower(0.5);
-        backRightMotor.setPower(0.5);
-    }
-
-    private void reverseOnward()
-    {
-        frontLeftMotor.setPower(-1.0);
-        backLeftMotor.setPower(-1.0);
-        frontRightMotor.setPower(-1.0);
-        backRightMotor.setPower(-1.0);
-    }
-
-    private void turnLeft()
-    {
-        frontLeftMotor.setPower(-1.0);
-        backLeftMotor.setPower(-1.0);
-        frontRightMotor.setPower(1.0);
-        backRightMotor.setPower(1.0);
-        sleep(405);
+    @Override
+    public void runOpMode() throws InterruptedException {
 
     }
 
-    private void turnRight()
+    public void haltDriveMotors()
     {
-        frontLeftMotor.setPower(1.0);
-        backLeftMotor.setPower(1.0);
-        frontRightMotor.setPower(-1.0);
-        backRightMotor.setPower(-1.0);
+        robot.mecanumDrive.driveRobotCentric(1, 0, 0, 0);
+    }
+    public void driveForward(double driveSpeed)
+    {
+        robot.mecanumDrive.driveRobotCentric(driveSpeed, 0.5, 0, 0);
+    }
+
+    public void reverseOnward(double driveSpeed)
+    {
+        robot.mecanumDrive.driveRobotCentric(driveSpeed, -1, 0, 0);
+    }
+
+    public void turnLeft(double driveSpeed)
+    {
+        robot.mecanumDrive.driveRobotCentric(driveSpeed, 0, 0, 1);
         sleep(405);
     }
 
-    private void goLeft()
+    public void turnRight(double driveSpeed)
     {
-        frontLeftMotor.setPower(-0.7);
-        backLeftMotor.setPower(0.7);
-        frontRightMotor.setPower(0.7);
-        backRightMotor.setPower(-0.7);
+        robot.mecanumDrive.driveRobotCentric(driveSpeed, 0, 0, -1);
+        sleep(405);
     }
 
-    private void goRight()
+    public void goLeft(double driveSpeed)
     {
-        frontLeftMotor.setPower(1.0);
-        backLeftMotor.setPower(-1.0);
-        frontRightMotor.setPower(-1.0);
-        backRightMotor.setPower(1.0);
+        robot.mecanumDrive.driveRobotCentric(driveSpeed, 0, -1, 0);
+
     }
 
-    private void shoot()
+    public void goRight(double driveSpeed)
     {
-        shooter.setVelocity(1600);
-        kicker.setPower(-0.7);
-        sleep(1000);
-        blocker.setPosition(1.0);
-        transfer.setPower(-1.0);
-        sleep(7000);
-        kicker.setPower(0.0);
-        shooter.setVelocity(0);
-        blocker.setPosition(0.6);
-        transfer.setPower(0.0);
+        robot.mecanumDrive.driveRobotCentric(driveSpeed, 0, 1, 0);
+    }
+
+    public void shoot()
+    {
+        robot.setShooterState(ShooterStates.CHARGING);
+        sleep(8000);
+        robot.setShooterState(ShooterStates.SHOOTING);
     }
 }
