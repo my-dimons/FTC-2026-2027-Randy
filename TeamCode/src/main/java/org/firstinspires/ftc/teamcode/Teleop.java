@@ -12,17 +12,10 @@ public class Teleop extends OpMode {
     // Make sure your ID's match your configuration
     Robot robot;
 
-    // Flywheel PID
-    double flywheelP = 170;
-    double flywheelI = 0.0;
-    double flywheelD = 0.0;
-    double flywheelF = 11.3;
-
     double kickerTimeoutTimer = 0.0;
 
     @Override
     public void init() {
-        robot.flywheel.setVelocityPIDFCoefficients(flywheelP, flywheelI, flywheelD, flywheelF);
         robot = new Robot(hardwareMap, telemetry, gamepad1);
     }
 
@@ -85,9 +78,6 @@ public class Teleop extends OpMode {
         telemetry.addData("RPM", robot.flywheel.getVelocity());
         telemetry.addData("Target RPM", robot.getFlywheelTargetRPM());
         telemetry.addData("BlockerPos", robot.blocker.getPosition());
-        telemetry.addData("flywheelP x ", flywheelP);
-        telemetry.addData("flywheelD y ", flywheelD);
-        telemetry.addData("flywheelF b ", flywheelF);
 
         telemetry.update();
     }

@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import static org.firstinspires.ftc.teamcode.Constants.*;
+
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -48,14 +50,18 @@ public class MecanumDrive {
     }
 
     public void driveFieldCentric(IMU imu) {
-        driveFieldCentric(imu, 1.0);
+        driveFieldCentric(imu, DEFAULT_DRIVE_SPEED);
     }
 
     public void driveFieldCentric(IMU imu, double speedMultiplier) {
+        driveFieldCentric(imu, speedMultiplier,
+                -gamepad.left_stick_y,
+                gamepad.left_stick_x,
+                gamepad.right_stick_x);
+    }
+
+    public void driveFieldCentric(IMU imu, double speedMultiplier, double y, double x, double rx) {
         double botHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
-        double y  = -gamepad.left_stick_y;
-        double x  =  gamepad.left_stick_x;
-        double rx =  gamepad.right_stick_x;
 
         if (gamepad.options || gamepad.back) {
             imu.resetYaw();

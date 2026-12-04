@@ -60,6 +60,7 @@ public class Robot {
         blocker = hwMap.servo.get("blocker");
 
         flywheel = (DcMotorEx) hwMap.dcMotor.get("flywheel");
+        flywheel.setVelocityPIDFCoefficients(flywheelP, flywheelI, flywheelD, flywheelF);
 
         imu = hwMap.get(IMU.class, "imu");
         imu.initialize(new IMU.Parameters(
@@ -134,8 +135,6 @@ public class Robot {
                 flywheel.setVelocity(IDLE_FLYWHEEL_TARGET_RPM);
                 break;
         }
-
-
     }
 
     public double getRobotHeading() {
