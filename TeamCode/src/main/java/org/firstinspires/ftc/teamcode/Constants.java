@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode;
 public final class Constants {
 
   // TODO: add comment
-  enum IntakeStates {
+  public enum IntakeStates {
     IDLE,
     INTAKING,
     OUTTAKING
